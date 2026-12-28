@@ -29,7 +29,7 @@ h3{font-size:clamp(1.15rem,1.5vw,1.5rem);letter-spacing:-.02em;line-height:1.2}
 .head p{max-width:56ch;color:var(--mute);font-size:1.1em}
 .note{margin-top:18px;color:var(--mute);font-size:.92em}
 .link{color:var(--blue);font-weight:600;text-underline-offset:4px}
-.sparks{position:fixed;inset:0;z-index:50;pointer-events:none}
+.sparks{position:fixed;inset:0;z-index:30;pointer-events:none}
 
 /* text cut in by a hot edge */
 .js .cut{--to:var(--ink);background:linear-gradient(100deg,var(--to) 0 44%,var(--glow) 48%,#d9f5ff 50%,transparent 51.5%) 100% 0/230% 100% no-repeat;-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.12em;margin-bottom:-.12em}
