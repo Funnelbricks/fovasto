@@ -25,6 +25,8 @@ NAV = [("graveertechniek", "Graveertechniek"), ("bewegwijzering", "Bewegwijzerin
 MORE = [("media-events", "Media & events"), ("over-fovasto", "Over Fovasto"), ("contact", "Contact")]
 
 ALT = {
+    "hero-fovasto": "Gegraveerd deurbord, houten onderzetters en een notitieboek met het logo van Fovasto",
+    "gravure-staal": "Close-up van tekst die met een laser in geborsteld metaal is gegraveerd",
     "typeplaatjes": "Metalen plaatjes met gegraveerd logo, tekst, QR-code en barcode",
     "wijnkist": "Houten wijnkist met gegraveerde tekst op het deksel",
     "wijnglazen": "Twee wijnglazen met gegraveerde initialen en datum",
@@ -85,11 +87,11 @@ def swatch(k, label, i=0):
     return f'<div class="swatch m-{k}" style="--i:{i}"><span class="cutin" data-text aria-hidden="true">Jouw<br>naam</span></div><span>{label}</span>'
 
 
-def sample(cls=""):
+def sample():
     """The material card: one text, engraved in all four materials at once."""
     fonts = [("strak", "Strak"), ("sierlijk", "Sierlijk"), ("breed", "Breed")]
-    return f"""<form class="sample {cls}" action="{url('contact')}" method="get" data-sample>
-<ul class="swatches engrave">{"".join(f'<li>{swatch(k, t, i)}</li>' for i, (k, t) in enumerate(MATS))}<li class="beam" aria-hidden="true"></li></ul>
+    return f"""<form class="sample" action="{url('contact')}" method="get" data-sample>
+<ul class="swatches">{"".join(f'<li>{swatch(k, t, i)}</li>' for i, (k, t) in enumerate(MATS))}<li class="beam" aria-hidden="true"></li></ul>
 <div class="bench"><div class="f"><label for="st">Probeer je eigen tekst</label><input id="st" name="tekst" maxlength="22" placeholder="Bijvoorbeeld Familie Jansen" autocomplete="off" spellcheck="false"></div>
 <div class="f"><label for="lt">Lettertype</label><select id="lt" name="letter">{"".join(f'<option value="{v}">{t}</option>' for v, t in fonts)}</select></div>
 <button class="btn">Offerte met deze tekst</button></div></form>"""
@@ -109,12 +111,8 @@ def steps():
     return items("Van aanvraag tot gravure", STEPS, "ol")
 
 
-def crumb(slug):
-    return f'<nav class="crumb" aria-label="Kruimelpad"><a href="{P}">Home</a> / <span aria-current="page">{esc(dict(NAV + MORE)[slug])}</span></nav>'
-
-
-def phead(slug, h1, lede, name, cta="Offerte aanvragen"):
-    return f'<section class="wrap phead"><div>{crumb(slug)}<h1>{h1}</h1><p>{lede}</p>{btn(cta, url("contact"))}</div>{shot(name, eager=True)}</section>'
+def hero(h1, lede, name, extra="", cls=""):
+    return f'''<section class="hero {cls}"><div><h1>{h1}</h1><p>{lede}</p><div class="btns">{btn("Offerte aanvragen", url("contact"))}{extra}</div></div>{img(name, "(max-width:760px) 60vw, " + ("66vw" if cls else "62vw"), True)}</section>'''
 
 
 def services():
@@ -167,8 +165,8 @@ F_HOME = [
     ("Komen jullie ook op locatie?", f'Ja. Bij <a href="{url("live-graveren")}">live graveren</a> nemen we de laser mee naar je beurs, bedrijfsfeest of evenement.'),
 ]
 
-HOME = f"""<section class="wrap opening"><div class="intro"><h1>Je naam of logo, gegraveerd met de laser</h1><p>Lasergraveren van cadeaus, naamborden en relatiegeschenken. Typ hieronder je tekst en bekijk hem in vier materialen.</p></div>
-{sample()}</section>
+HOME = hero("Je naam of logo, gegraveerd met de laser", "Lasergraveren van cadeaus, naamborden en relatiegeschenken. Voor bedrijven en particulieren.", "hero-fovasto", btn("Bekijk voorbeelden", url("voorbeelden"), "ghost"), "full") + f"""
+<section class="wrap sec"><h2>Bekijk je tekst in vier materialen</h2>{sample()}</section>
 {services()}
 <section class="wrap sec work"><div><h2>Een paar voorbeelden</h2><p>Van een stalen typeplaatje tot een kist voor een fles wijn.</p>{btn("Bekijk alle voorbeelden", url("voorbeelden"), "ghost")}</div>
 {shot("typeplaatjes")}{shot("onderzetters")}{shot("trofeeen")}</section>
@@ -179,9 +177,9 @@ F_GRAV = [
     ("Wat moet ik aanleveren?", "Je tekst of logo, het product of materiaal en het aantal. Een vectorbestand (SVG, AI, EPS of PDF) geeft de scherpste lijnen."),
     ("Kan een gravure slijten?", "De laser verandert het materiaal zelf. Er ligt dus geen inkt of folie op die los kan laten."),
 ]
-GRAV = phead("graveertechniek", "Lasergraveren op hout, glas, metaal en kunstleer", "Een laser brandt je logo, naam of tekst in het materiaal. We doen dat voor één cadeau en voor hele series.", "wijnkist") + f"""
+GRAV = hero("Lasergraveren op hout, glas, metaal en kunstleer", "Een laser brandt je logo, naam of tekst in het materiaal. We doen dat voor één cadeau en voor hele series.", "gravure-staal") + f"""
 {materials()}
-<section class="wrap sec"><h2>Probeer het met je eigen tekst</h2>{sample("sub")}</section>
+<section class="wrap sec"><h2>Probeer het met je eigen tekst</h2>{sample()}</section>
 {steps()}
 {faqsec(F_GRAV)}"""
 
@@ -190,7 +188,7 @@ F_BEW = [
     ("Kunnen de borden in onze huisstijl?", "Ja. Lever je logo en huisstijl aan, dan stemmen we het ontwerp en het materiaal daarop af."),
     ("Wat heb je nodig voor een offerte?", "Het aantal borden, de teksten, de gewenste maten en of ze binnen of buiten komen te hangen. "),
 ]
-BEW = phead("bewegwijzering", "Bewegwijzering en naamborden op maat", "Van één deurbordje tot alle borden in een gebouw. We maken ze in de stijl van je bedrijf.", "naamborden") + f"""
+BEW = hero("Bewegwijzering en naamborden op maat", "Van één deurbordje tot alle borden in een gebouw. We maken ze in de stijl van je bedrijf.", "naamborden") + f"""
 {cards("Borden die we maken", [("hotelborden", "Bewegwijzering", "Wegwijzers, kamernummers en deurhangers die bij elkaar horen.", ""), ("veiligheidsborden", "Veiligheidsborden", "Waarschuwingen en instructies voor technische ruimtes en werkplaatsen.", ""), ("typeplaatjes", "Typeplaatjes", "Metalen plaatjes met tekst, nummers, QR-code of barcode.", "")])}
 {steps()}
 {faqsec(F_BEW)}"""
@@ -204,7 +202,7 @@ WHY = [("Mensen blijven staan", "Een laser die aan het werk is, trekt bekijks. D
        ("Je hebt tijd voor een gesprek", "Een gravure duurt even. In die tijd praat jij met je bezoeker."),
        ("Het cadeau wordt gebruikt", "Een fles met je eigen naam erop laat je niet liggen."),
        ("Wij regelen de techniek", "De apparatuur, de begeleiding en de veiligheid zijn voor ons.")]
-LIVEP = phead("live-graveren", "Live graveren op je beurs of evenement", "Bezoekers zien hoe hun naam in een fles of notitieboek verschijnt en nemen hem meteen mee.", "live-graveren") + f"""
+LIVEP = hero("Live graveren op je beurs of evenement", "Bezoekers zien hoe hun naam in een fles of notitieboek verschijnt en nemen hem meteen mee.", "live-graveren") + f"""
 {items("Wat het je oplevert", WHY)}
 {split("evenement-zaal", "Waar we voor komen", chips(OCCASIONS))}
 {faqsec(F_LIVE)}"""
@@ -214,22 +212,22 @@ F_REL = [
     ("Welke geschenken zijn geschikt?", "Producten van hout, glas, metaal en kunstleer. Bijvoorbeeld drinkflessen, glazen, notitieboeken, onderzetters en wijnkisten."),
     ("Ook voor een persoonlijk cadeau?", "Zeker. Een enkel cadeau voor een verjaardag, jubileum of bruiloft is net zo welkom als een zakelijke opdracht."),
 ]
-REL = phead("relatiegeschenken", "Relatiegeschenken met logo of naam", "Een geschenk met een naam erop gaat niet de la in. Kies een product, wij graveren jullie logo of de naam van de ontvanger.", "geschenkset") + f"""
+REL = hero("Relatiegeschenken met logo of naam", "Een geschenk met een naam erop gaat niet de la in. Kies een product, wij graveren jullie logo of de naam van de ontvanger.", "geschenkset") + f"""
 {cards("Geschenken die zich goed laten graveren", [("wijnkist", "Wijnkisten", "Een houten kist met je eigen tekst of ontwerp op het deksel.", ""), ("wijnglazen", "Glazen", "Met initialen, een datum of een korte wens.", ""), ("onderzetters", "Onderzetters", "Een set van kunstleer met je logo, in een houder.", "")])}
 {steps()}
 {faqsec(F_REL)}"""
 
-EVENTS = phead("media-events", "Ondersteuning voor media en events", "Praktische hulp bij evenementen, presentaties en producties, van voorbereiding tot uitvoering.", "evenement-zaal") + f"""
+EVENTS = hero("Ondersteuning voor media en events", "Praktische hulp bij evenementen, presentaties en producties, van voorbereiding tot uitvoering.", "evenement-zaal") + f"""
 {items("Wat we doen", [("Opbouw", "Hulp bij het opbouwen van je evenement of presentatie."), ("Eventtechniek", "Technische ondersteuning bij evenementen en producties."), ("Inzet op locatie", "Praktische hulp op de dag zelf.")])}
 {split("live-graveren", "Te combineren met live graveren", f"<p>Laat gasten een product meenemen waarop ter plekke hun naam is gegraveerd.</p><p><a class=link href={url('live-graveren')}>Meer over live graveren</a></p>")}"""
 
 GAL = [("typeplaatjes", "Typeplaatjes", "Metaal"), ("wijnkist", "Wijnkist", "Hout"), ("wijnglazen", "Wijnglazen", "Glas"), ("hotelborden", "Bewegwijzering", "Voor hotel en kantoor"), ("onderzetters", "Onderzetters", "Kunstleer"),
        ("naamborden", "Naamborden", "Hout, metaal en acrylaat"), ("geschenkset", "Geschenkset", "Diverse materialen"), ("veiligheidsborden", "Veiligheidsborden", "Voor techniek en industrie"), ("trofeeen", "Awards", "Glas en metaal")]
-VOORB = f"""<section class="wrap first">{crumb("voorbeelden")}<h1>Voorbeelden van graveerwerk</h1><p class="lede">Producten en borden, met het materiaal erbij. Staat jouw idee er niet tussen? Vraag het gerust.</p>
+VOORB = f"""<section class="wrap first"><h1>Voorbeelden van graveerwerk</h1><p class="lede">Producten en borden, met het materiaal erbij. Staat jouw idee er niet tussen? Vraag het gerust.</p>
 <ul class="cards n3">{"".join(f'<li class="card">{shot(n, "(max-width:760px) 60vw, 33vw", i < 3)}<h2>{t}</h2><p>{m}</p></li>' for i, (n, t, m) in enumerate(GAL))}</ul></section>"""
 
 VAL = [("Stoer", "Ons werk is strak en industrieel, met staal en hout als basis."), ("Precies", "We letten op het materiaal, de lijn en de afwerking."), ("Professioneel", "Je hebt direct contact met ons, met korte lijnen.")]
-OVER = phead("over-fovasto", "Over Fovasto", "Fovasto is een graveerbedrijf uit Capelle aan den IJssel. We werken met de laser aan cadeaus, borden en geschenken, en gaan ermee op locatie.", "naamborden") + f"""
+OVER = hero("Over Fovasto", "Fovasto is een graveerbedrijf uit Capelle aan den IJssel. We werken met de laser aan cadeaus, borden en geschenken, en gaan ermee op locatie.", "naamborden") + f"""
 {items("Stoer, precies en professioneel", VAL)}
 {split("geschenkset", "Wat we doen", f"<p>Lasergraveren, bewegwijzering en het personaliseren van producten. We denken mee over het materiaal, de presentatie en de afwerking.</p><p><a class=link href={url('voorbeelden')}>Bekijk voorbeelden</a></p>")}"""
 
@@ -240,7 +238,7 @@ F_CON = [
 ]
 SUBJ = ["Lasergraveren", "Bewegwijzering en naamborden", "Live graveren op locatie", "Relatiegeschenken", "Media en events", "Iets anders"]
 direct = (f'<li>{icon("phone")}<div><b>Telefoon</b><a href="tel:{TEL.replace(" ", "")}">{TEL}</a></div></li>' if TEL else "") + (f'<li>{icon("envelope-simple")}<div><b>E-mail</b><a href="mailto:{MAIL}">{MAIL}</a></div></li>' if MAIL else "")
-CONTACT = f"""<section class="wrap contact"><div>{crumb("contact")}<h1>Vraag een offerte aan</h1><p class="lede">Schrijf op wat je wilt laten graveren, op welk materiaal en hoeveel stuks. Weet je het nog niet precies, dan denken we mee.</p>
+CONTACT = f"""<section class="wrap contact"><div><h1>Vraag een offerte aan</h1><p class="lede">Schrijf op wat je wilt laten graveren, op welk materiaal en hoeveel stuks. Weet je het nog niet precies, dan denken we mee.</p>
 <ul class="info">{direct}<li>{icon("map-pin")}<div><b>Adres</b><address>{STREET}<br>{ZIP} {CITY}</address><a class="link" href="{ROUTE}" target="_blank" rel="noopener">Plan je route</a></div></li><li>{icon("buildings")}<div><b>KvK-nummer</b>{KVK}</div></li></ul></div>
 <form class="cform" data-form data-mail="{MAIL}" data-thanks="{url("bedankt-voor-uw-aanvraag")}" novalidate>
 <div class="two"><div class="f"><label for="naam">Naam</label><input id="naam" name="naam" required autocomplete="name" aria-describedby="e-naam"><p class="err" id="e-naam"></p></div>

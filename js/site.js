@@ -33,7 +33,7 @@
     };
     let t; tekst.addEventListener('input', () => { clearTimeout(t); t = setTimeout(show, 350); }); letter.addEventListener('change', show);
     document.fonts.ready.then(fit); document.fonts.addEventListener('loadingdone', fit); addEventListener('resize', fit);
-    if (tekst.value) show();  /* back button keeps the typed text */
+    new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { io.disconnect(); show(); } }, { threshold: .3 }).observe(list);
   }
 
   /* ---------- contact ---------- */
