@@ -17,25 +17,30 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; $('summary', menu).focus(); } });
   document.addEventListener('click', e => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
 
-  /* ---------- text preview ---------- */
-  const plate = $('[data-plate]');
-  if (plate) {
-    const bench = $('.bench'), out = $('[data-text]', plate), val = n => bench.elements[n].value;
-    const fit = () => { out.style.fontSize = '100px'; out.style.fontSize = Math.min(100 * plate.clientWidth * .8 / out.offsetWidth, plate.clientHeight * .4) + 'px'; };
+  /* ---------- material card: one text in four materials ---------- */
+  const sample = $('[data-sample]');
+  if (sample) {
+    const { tekst, letter } = sample.elements, list = $('.swatches', sample), outs = $$('[data-text]', sample);
+    const fit = () => outs.forEach(o => {
+      const w = o.parentElement.clientWidth * .8, h = o.parentElement.clientHeight * .55;
+      o.style.fontSize = '100px'; o.style.fontSize = Math.min(100 * w / o.offsetWidth, 100 * h / o.offsetHeight, 84) + 'px';
+    });
     const show = () => {
-      out.textContent = val('tekst').trim() || 'Jouw naam';
-      plate.className = `plate m-${val('materiaal')} l-${val('letter')}`; fit();
-      void plate.offsetWidth; plate.classList.add('engrave');  /* reflow restarts the animation */
+      const words = (tekst.value.trim() || 'Jouw naam').split(/\s+/);
+      outs.forEach(o => o.replaceChildren(...words.flatMap((w, i) => i ? [document.createElement('br'), w] : [w])));
+      sample.dataset.letter = letter.value; fit();
+      list.classList.remove('engrave'); void list.offsetWidth; list.classList.add('engrave');  /* reflow restarts the pass */
     };
-    let t; bench.addEventListener('input', e => { clearTimeout(t); t = setTimeout(show, e.target.type === 'radio' ? 0 : 250); });
+    let t; tekst.addEventListener('input', () => { clearTimeout(t); t = setTimeout(show, 350); }); letter.addEventListener('change', show);
     document.fonts.ready.then(fit); document.fonts.addEventListener('loadingdone', fit); addEventListener('resize', fit);
+    if (tekst.value) show();  /* back button keeps the typed text */
   }
 
   /* ---------- contact ---------- */
   const form = $('[data-form]');
   if (form) {
     const q = new URLSearchParams(location.search), msg = $('#bericht');
-    if (q.get('tekst') && !msg.value) msg.value = `Ik wil graag laten graveren: "${q.get('tekst').slice(0, 40)}"` + (q.get('materiaal') ? `\nMateriaal: ${q.get('materiaal').slice(0, 20)}` : '') + (q.get('letter') ? `\nLetter: ${q.get('letter').slice(0, 20)}` : '') + '\nAantal: ';
+    if (q.get('tekst') && !msg.value) msg.value = `Tekst: ${q.get('tekst').slice(0, 40)}\nLettertype: ${(q.get('letter') || '').slice(0, 20)}\nMateriaal: \nAantal: `;
     const say = { naam: 'Vul je naam in.', email: 'Vul een geldig e-mailadres in.', bericht: 'Vertel kort wat je zoekt.' };
     const test = f => { const bad = !f.checkValidity() || !f.value.trim(); f.setAttribute('aria-invalid', bad); $('#e-' + f.id).textContent = bad ? say[f.id] : ''; return !bad; };
     const req = $$('[required]', form), status = $('.status', form), send = $('button.btn', form);
