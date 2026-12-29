@@ -1,0 +1,12 @@
+# Stock sources (free licences, no attribution required)
+- Photos: Unsplash licence, images.unsplash.com/photo-<id>
+  - ev-congres 1587825140708-dfaf72ae4b04
+  - ev-presentatie 1505373877841-8d25f7d46678
+  - ev-opbouw 1511578314322-379afb476865
+  - ev-gala 1519167758481-83f550bb49b3
+  - ev-relatiedag 1527529482837-4698179dc6ce
+  - ev-bedrijfsfeest 1528605248644-14dd04022da1
+  - ev-podium 1561489396-888724a1543d
+  - ev-microfoon 1475721027785-f74eccf877e2
+  - ev-publiek 1540575467063-178a50c2df87
+- Video: Mixkit free licence, assets.mixkit.co/videos/<id>: 13194, 32591, 2517, 46347 (events.mp4), 2517 (laser.mp4)

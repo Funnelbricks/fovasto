@@ -18,6 +18,17 @@
   addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; $('summary', menu).focus(); } });
   document.addEventListener('click', e => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
 
+  /* ---------- hero video: fades in over its poster, never plays for reduced motion, can be paused ---------- */
+  const vid = $('video[data-auto]'), vbtn = $('.vbtn');
+  if (vid && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    vid.addEventListener('playing', () => vid.classList.add('on'), { once: true });
+    vid.play().then(() => { vbtn.hidden = false; }).catch(() => {});
+    vbtn.addEventListener('click', () => {
+      const p = !vid.paused; p ? vid.pause() : vid.play();
+      vbtn.classList.toggle('paused', p); vbtn.setAttribute('aria-label', p ? 'Video afspelen' : 'Video pauzeren');
+    });
+  }
+
   /* ---------- rings around heading words draw once in view ---------- */
   const ring = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ring.unobserve(e.target); } }), { threshold: 1 });
   $$('.hl').forEach(h => ring.observe(h));

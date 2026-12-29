@@ -74,3 +74,6 @@ save(Image.fromarray(np.clip(a * (1 - soft) + fill * soft, 0, 255).astype(np.uin
 save(grade(load("25.jpg").crop((2700, 1540, 4760, 2960))), "gravure-staal")
 # home hero: the photo band of the client's live-engraving flyer, without its header and tagline
 save(grade(load("133.png", (0, 182, 1182, 534))), "live-stand", 2400)
+# event photos: Unsplash stock (sources in Afbeeldingen/stock/BRONNEN.md), graded like the client's own
+for f in sorted((CLIENT / "stock").glob("ev-*.jpg")):
+    save(grade(Image.open(f).convert("RGB")), f.stem)

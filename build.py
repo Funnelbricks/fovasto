@@ -38,6 +38,15 @@ ALT = {
     "naamborden": "Naamborden, pictogrammen en bureaubordjes van hout, metaal en acrylaat",
     "evenement-zaal": "Evenementenzaal met podium en statafels",
     "live-graveren": "Medewerker van Fovasto graveert producten met een lasermachine op een beurs",
+    "ev-congres": "Volle congreszaal met een spreker op het podium en schermen aan beide kanten",
+    "ev-presentatie": "Presentatie op een groot scherm voor een zaal vol publiek",
+    "ev-opbouw": "Zaal die is ingericht voor een bedrijfsevenement, met ronde tafels en projectieschermen",
+    "ev-gala": "Feestzaal met gedekte ronde tafels en kroonluchters",
+    "ev-relatiedag": "Gasten proosten met elkaar tijdens een evenement onder sfeerverlichting",
+    "ev-bedrijfsfeest": "Collega's aan lange tafels tijdens een bedrijfsfeest",
+    "ev-podium": "Paneldiscussie op een rond podium met publiek eromheen",
+    "ev-microfoon": "Microfoon op een standaard voor een zaal met gasten",
+    "ev-publiek": "Publiek in een donkere zaal tijdens een presentatie",
     "live-stand": "Medewerker van Fovasto geeft een bezoeker op een beurs een gegraveerde drinkfles, met de lasermachine op de achtergrond",
 }
 CUTOUT = {"typeplaatjes", "wijnkist", "onderzetters", "trofeeen"}  # white background: shown whole on the grey tile
@@ -126,12 +135,54 @@ def steps():
     return f'<section class="sec panel grey"><h2>Zo werkt het</h2><ol class="how">{li}</ol></section>'
 
 
-def hero(h1, lede, name, extra="", pos=""):
-    """Photo panel; the h1 lines ('|' separated) sit in white tabs cut into its lower left corner."""
+STATS = [("1", "Aanspreekpunt"), ("3", "Disciplines"), ("4", "Materialen")]
+
+
+def hero(h1, lede, name, extra="", pos="", video=None, stats=False):
+    """Photo or video panel; the h1 lines ('|' separated) sit in white tabs cut into its lower left corner."""
     tabs = "".join(f"<span>{line} </span>" for line in h1.split("|"))
     style = f' style="object-position:{pos}"' if pos else ""
-    return (f'<section class="hero">{img(name, "(max-width:760px) 100vw, 98vw", True).replace("<img ", f"<img{style} ", 1)}<h1 class="tabs">{tabs}</h1></section>'
-            f'<div class="wrap hfoot"><p class="lede">{lede}</p><div class="btns">{btn("Offerte aanvragen", url("contact"))}{extra}</div></div>')
+    media = img(name, "(max-width:760px) 100vw, 98vw", True).replace("<img ", f"<img{style} ", 1)
+    if video:  # decorative loop over the poster photo; the button satisfies WCAG 2.2.2 (pause moving content)
+        media += (f'<video muted loop playsinline preload="metadata" aria-hidden="true" data-auto>'
+                 f'<source src="{P}video/{video}-640.mp4" type="video/mp4" media="(max-width:760px)"><source src="{P}video/{video}.mp4" type="video/mp4"></video>'
+                 f'<button class="vbtn" type="button" aria-label="Video pauzeren" hidden>{icon("pause")}{icon("play")}</button>')
+    st = '<ul class="stats">' + "".join(f"<li><b>{n}</b>{t}</li>" for n, t in STATS) + "</ul>" if stats else ""
+    return (f'<section class="hero">{media}<h1 class="tabs">{tabs}</h1></section>'
+            f'<div class="wrap hfoot"><p class="lede">{lede}</p><div class="btns">{btn("Offerte aanvragen", url("contact"))}{extra}</div>{st}</div>')
+
+
+SERVICES = ["Opbouw", "Eventtechniek", "Inzet op locatie", "Live graveren", "Relatiegeschenken", "Bewegwijzering", "Lasergraveren"]
+
+
+def strip():
+    """Running line of services; the second copy only makes the loop seamless."""
+    row = "".join(f"<li>{x}</li>" for x in SERVICES)
+    return f'<div class="strip"><ul>{row}</ul><ul aria-hidden="true">{row}</ul></div>'
+
+
+TYPES = [("live-stand", "Beurzen en vakbeurzen", "Live graveren trekt bezoekers naar je stand. Wij regelen de laser, de begeleiding en de opbouw."),
+         ("ev-congres", "Bedrijfsevenementen", "Van congres tot jaarafsluiting: opbouw, eventtechniek en praktische hulp op de dag zelf."),
+         ("ev-podium", "Productlanceringen", "Een strak podium en techniek die werkt, met een product dat gasten met hun naam mee naar huis nemen."),
+         ("ev-relatiedag", "Klantevenementen", "Laat je klanten merken dat ze welkom zijn, met een persoonlijk gegraveerd cadeau."),
+         ("ev-bedrijfsfeest", "Relatie- en medewerkersdagen", "Een dag waar je team en relaties nog over praten, met een herinnering die blijft.")]
+
+
+def etypes(h=None):
+    li = "".join(f'<li class="card">{shot(n, "(max-width:760px) 90vw, 33vw")}<h3>{t}</h3><p>{x}</p></li>' for n, t, x in TYPES)
+    more = f'<li class="card more"><h3>Iets anders in gedachten?</h3><p>Vertel ons wat je wilt bereiken. We denken mee over de beste aanpak.</p>{btn("Bespreek je evenement", url("contact"), "light")}</li>'
+    return f'<section class="wrap sec"><h2>{h or "Voor elk soort " + hl("evenement")}</h2><ul class="cards n3">{li}{more}</ul></section>'
+
+
+SELF = ["Een partij voor de opbouw, een andere voor de techniek", "Relatiegeschenken los bestellen en laten bedrukken", "Zelf alle planningen op elkaar afstemmen", "Op de dag zelf alles aansturen"]
+WITH = ["Opbouw, eventtechniek en inzet op locatie uit één hand", "Live graveren op je stand en cadeaus met je logo", "Direct contact en korte lijnen", "We denken mee van voorbereiding tot uitvoering"]
+
+
+def compare():
+    li = lambda xs, i: "".join(f"<li>{icon(i)}{x}</li>" for x in xs)
+    return f"""<section class="sec panel grey cmp"><h2>Minder losse eindjes.<br><span>Eén aanspreekpunt.</span></h2>
+<div class="vs"><div><h3>Zelf regelen</h3><p>Je zoekt, boekt en stuurt alle partijen zelf aan, van de voorbereiding tot de dag zelf.</p><ul>{li(SELF, "minus")}</ul></div>
+<div class="us"><h3>Met Fovasto</h3><p>Techniek en events onder één naam. Wij nemen het uit handen, inclusief het cadeau dat je gasten meenemen.</p><ul>{li(WITH, "check")}</ul></div></div></section>"""
 
 
 def materials():
@@ -181,7 +232,7 @@ def events(more=True):
     cta = btn("Meer over evenementen", url("media-events"), "light") if more else ""
     return f"""<section class="sec panel ink ev"><h2>Wat we {hl("regelen")} op je evenement</h2>
 <p class="lede">Van voorbereiding tot uitvoering. We denken mee over wat nodig is en hoe het op de dag zelf soepel verloopt.</p>
-<div class="evgrid"><div><div class="acc">{acc}</div><p class="occ">Waar we voor komen</p>{chips(OCCASIONS)}{cta}</div>{shot("evenement-zaal", "(max-width:760px) 90vw, 55vw")}</div></section>"""
+<div class="evgrid"><div><div class="acc">{acc}</div>{cta}</div>{shot("ev-opbouw", "(max-width:760px) 90vw, 55vw")}</div></section>"""
 
 
 BIZ = [("wijnglazen", "Relatiegeschenken", "Glazen, wijnkisten en onderzetters met jullie logo of de naam van de ontvanger.", "relatiegeschenken", ("Glas", "Hout", "Kunstleer")),
@@ -211,9 +262,12 @@ F_HOME = [
     ("Kan ik ook één stuk laten maken?", "Ja. Een enkel cadeau is net zo welkom als een serie voor je bedrijf."),
 ]
 
-HOME = hero("Graveren voor bedrijven|en live op jouw evenement", "Relatiegeschenken, naamborden en bewegwijzering met jullie logo. Op je beurs of bedrijfsfeest regelen we opbouw, eventtechniek en live graveren.",
-            "live-stand", btn("Bekijk voorbeelden", url("voorbeelden"), "ghost"), "50% 40%") + f"""
+HOME = hero("Je hele evenement geregeld.|Tot en met het cadeau dat blijft.", "Opbouw, eventtechniek, inzet op locatie en live graveren, van één team. En voor je bedrijf: relatiegeschenken, naamborden en bewegwijzering met jullie logo.",
+            "live-stand", btn("Bekijk voorbeelden", url("voorbeelden"), "ghost"), video="events", stats=True) + f"""
+{strip()}
 {events()}
+{etypes()}
+{compare()}
 {cards("Graveren voor bedrijven", BIZ, ("Alles voor bedrijven", url("zakelijk-graveren")))}
 {sample_sec()}
 <section class="sec panel grey start">{shot("live-graveren", "(max-width:760px) 90vw, 40vw")}<div><h2>Laten we {hl("beginnen")}</h2>
@@ -224,7 +278,7 @@ F_GRAV = [
     ("Wat moet ik aanleveren?", "Je tekst of logo, het product of materiaal en het aantal. Een vectorbestand (SVG, AI, EPS of PDF) geeft de scherpste lijnen."),
     ("Kan een gravure slijten?", "De laser verandert het materiaal zelf. Er ligt dus geen inkt of folie op die los kan laten."),
 ]
-GRAV = hero("Lasergraveren op hout,|glas, metaal en kunstleer", "Een laser brandt je logo, naam of tekst in het materiaal. We doen dat voor één cadeau en voor hele series.", "gravure-staal") + f"""
+GRAV = hero("Lasergraveren op hout,|glas, metaal en kunstleer", "Een laser brandt je logo, naam of tekst in het materiaal. We doen dat voor één cadeau en voor hele series.", "gravure-staal", video="laser") + f"""
 {materials()}
 {sample_sec()}
 {steps()}
@@ -251,7 +305,7 @@ WHY = [("Mensen blijven staan", "Een laser die aan het werk is, trekt bekijks. D
        ("Wij regelen de techniek", "De apparatuur, de begeleiding en de veiligheid zijn voor ons.")]
 LIVEP = hero("Live graveren|op je beurs of evenement", "Bezoekers zien hoe hun naam in een fles of notitieboek verschijnt en nemen hem meteen mee.", "live-graveren") + f"""
 {items(f"Wat het je {hl('oplevert')}", WHY, "Live graveren geeft je stand een reden om te blijven staan, en je bezoeker iets om mee naar huis te nemen.")}
-{split("evenement-zaal", "Waar we voor komen", chips(OCCASIONS) + f'<p><a class="link" href="{url("media-events")}">Wat we nog meer regelen op je evenement</a></p>')}
+{split("ev-publiek", "Waar we voor komen", chips(OCCASIONS) + f'<p><a class="link" href="{url("media-events")}">Wat we nog meer regelen op je evenement</a></p>')}
 {steps()}
 {faqsec(F_LIVE)}"""
 
@@ -270,8 +324,11 @@ F_EV = [
     ("Kunnen we het combineren met live graveren?", "Ja. Dan nemen je gasten een product mee waarop ter plekke hun naam is gegraveerd."),
     ("Wat heb je nodig voor een offerte?", "De datum, de locatie, wat voor evenement het is en waar je hulp bij zoekt. Weet je het nog niet precies, dan denken we mee."),
 ]
-EVENTS = hero("Evenementen,|van opbouw tot live graveren", "Opbouw, eventtechniek, praktische inzet op locatie en live graveren. Van voorbereiding tot uitvoering.", "evenement-zaal") + f"""
+EVENTS = hero("Evenementen,|van opbouw tot live graveren", "Opbouw, eventtechniek, praktische inzet op locatie en live graveren. Van voorbereiding tot uitvoering.", "ev-congres", video="events", stats=True) + f"""
+{strip()}
+{etypes("Waar we voor komen")}
 {events(False)}
+{compare()}
 {split("live-graveren", "Te combineren met live graveren", f"<p>Laat gasten een product meenemen waarop ter plekke hun naam is gegraveerd. Een laser die aan het werk is, trekt bekijks.</p><p><a class=link href={url('live-graveren')}>Meer over live graveren</a></p>")}
 {steps()}
 {faqsec(F_EV)}"""
