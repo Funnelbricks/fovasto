@@ -115,9 +115,10 @@ STEPS = [("paper-plane-tilt", "Je stuurt je aanvraag", "Vertel wat je wilt laten
          ("seal-check", "Wij voeren het uit", "We graveren je opdracht of staan op de dag zelf klaar, en controleren de afwerking.")]
 
 
-def items(h, xs, tag="ul"):
+def items(h, xs, lede=""):
+    """Dark panel: heading left, the points as rows on the right."""
     li = "".join(f"<li><h3>{a}</h3><p>{b}</p></li>" for a, b in xs)
-    return f'<section class="wrap sec"><h2>{h}</h2><{tag} class="cols">{li}</{tag}></section>'
+    return f'<section class="sec panel ink pts"><div><h2>{h}</h2>{f"<p class=lede>{lede}</p>" if lede else ""}</div><ul>{li}</ul></section>'
 
 
 def steps():
@@ -154,7 +155,8 @@ def cards(h, xs, more=None):
 
 
 def split(name, h, body):
-    return f'<section class="wrap sec split">{shot(name)}<div><h2>{h}</h2>{body}</div></section>'
+    """Bordered card: photo left, text right."""
+    return f'<section class="wrap sec"><div class="intro">{shot(name, "(max-width:760px) 90vw, 45vw")}<div><h2>{h}</h2>{body}</div></div></section>'
 
 
 def chips(xs):
@@ -248,7 +250,7 @@ WHY = [("Mensen blijven staan", "Een laser die aan het werk is, trekt bekijks. D
        ("Het cadeau wordt gebruikt", "Een fles met je eigen naam erop laat je niet liggen."),
        ("Wij regelen de techniek", "De apparatuur, de begeleiding en de veiligheid zijn voor ons.")]
 LIVEP = hero("Live graveren|op je beurs of evenement", "Bezoekers zien hoe hun naam in een fles of notitieboek verschijnt en nemen hem meteen mee.", "live-graveren") + f"""
-{items("Wat het je oplevert", WHY)}
+{items(f"Wat het je {hl('oplevert')}", WHY, "Live graveren geeft je stand een reden om te blijven staan, en je bezoeker iets om mee naar huis te nemen.")}
 {split("evenement-zaal", "Waar we voor komen", chips(OCCASIONS) + f'<p><a class="link" href="{url("media-events")}">Wat we nog meer regelen op je evenement</a></p>')}
 {steps()}
 {faqsec(F_LIVE)}"""
@@ -284,18 +286,18 @@ LEVER = [("Je logo", "Een vectorbestand (SVG, AI, EPS of PDF) geeft de scherpste
          ("Je huisstijl", "Voor borden stemmen we het ontwerp en het materiaal af op je huisstijl.")]
 ZAK = hero("Zakelijk graveren|met jullie logo of naam", "Relatiegeschenken, naamborden, bewegwijzering en typeplaatjes. Voor één stuk of een hele serie.", "hero-fovasto") + f"""
 {cards("Wat we voor bedrijven maken", BIZ)}
-{items("Wat je aanlevert", LEVER)}
+{items(f"Wat je {hl('aanlevert')}", LEVER, "Hoe completer je aanvraag, hoe sneller je een voorstel hebt. Weet je iets nog niet, dan denken we mee.")}
 {steps()}
 {faqsec(F_ZAK)}"""
 
 GAL = [("typeplaatjes", "Typeplaatjes", "Metaal"), ("wijnkist", "Wijnkist", "Hout"), ("wijnglazen", "Wijnglazen", "Glas"), ("hotelborden", "Bewegwijzering", "Voor hotel en kantoor"), ("onderzetters", "Onderzetters", "Kunstleer"),
        ("naamborden", "Naamborden", "Hout, metaal en acrylaat"), ("geschenkset", "Geschenkset", "Diverse materialen"), ("veiligheidsborden", "Veiligheidsborden", "Voor techniek en industrie"), ("trofeeen", "Awards", "Glas en metaal")]
-VOORB = f"""<section class="wrap first"><h1>Voorbeelden van graveerwerk</h1><p class="lede">Producten en borden, met het materiaal erbij. Staat jouw idee er niet tussen? Vraag het gerust.</p>
+VOORB = f"""<section class="wrap first"><h1>Voorbeelden van ons {hl("graveerwerk")}</h1><p class="lede">Producten en borden, met het materiaal erbij. Staat jouw idee er niet tussen? Vraag het gerust.</p>
 <ul class="cards n3">{"".join(f'<li class="card">{shot(n, "(max-width:760px) 90vw, 33vw", i < 3)}<h2>{t}</h2><ul class="tags"><li>{m}</li></ul></li>' for i, (n, t, m) in enumerate(GAL))}</ul></section>"""
 
 VAL = [("Stoer", "Ons werk is strak en industrieel, met staal en hout als basis."), ("Precies", "We letten op het materiaal, de lijn en de afwerking."), ("Professioneel", "Je hebt direct contact met ons, met korte lijnen.")]
 OVER = hero("Over Fovasto", "Techniek en events onder één naam. Een graveerbedrijf uit Capelle aan den IJssel dat ook met de laser op locatie komt.", "wijnglazen", pos="50% 62%") + f"""
-{items("Stoer, precies en professioneel", VAL)}
+{items(f"Stoer, precies en {hl('professioneel')}", VAL, "Van een persoonlijk geschenk tot een evenement: we denken mee over aanpak, materiaal, presentatie en afwerking.")}
 {split("geschenkset", "Wat we doen", f"<p>Lasergraveren, bewegwijzering, het personaliseren van producten en ondersteuning bij evenementen. We denken mee over het materiaal, de presentatie en de afwerking.</p><p><a class=link href={url('voorbeelden')}>Bekijk voorbeelden</a></p>")}"""
 
 F_CON = [
@@ -304,9 +306,9 @@ F_CON = [
     ("Kan ik langskomen?", "Neem eerst contact op, dan spreken we samen een moment af."),
 ]
 direct = (f'<li>{icon("phone")}<div><b>Telefoon</b><a href="tel:{TEL.replace(" ", "")}">{TEL}</a></div></li>' if TEL else "") + (f'<li>{icon("envelope-simple")}<div><b>E-mail</b><a href="mailto:{MAIL}">{MAIL}</a></div></li>' if MAIL else "")
-CONTACT = f"""<section class="wrap contact"><div><h1>Vraag een offerte aan</h1><p class="lede">Schrijf op wat je wilt laten graveren of wat je evenement nodig heeft. Weet je het nog niet precies, dan denken we mee.</p>
-<ul class="info">{direct}<li>{icon("map-pin")}<div><b>Adres</b><address>{STREET}<br>{ZIP} {CITY}</address><a class="link" href="{ROUTE}" target="_blank" rel="noopener">Plan je route</a></div></li><li>{icon("buildings")}<div><b>KvK-nummer</b>{KVK}</div></li></ul></div>
-{cform()}</section>
+CONTACT = f"""<section class="sec panel grey start contactp">{shot("live-graveren", "(max-width:760px) 90vw, 40vw", True)}<div><h1>Vraag een {hl("offerte")} aan</h1><p class="lede">Schrijf op wat je wilt laten graveren of wat je evenement nodig heeft. Weet je het nog niet precies, dan denken we mee.</p>
+<ul class="info">{direct}<li>{icon("map-pin")}<div><b>Adres</b><address>{STREET}<br>{ZIP} {CITY}</address><a class="link" href="{ROUTE}" target="_blank" rel="noopener">Plan je route</a></div></li><li>{icon("buildings")}<div><b>KvK-nummer</b>{KVK}</div></li></ul>
+{cform()}</div></section>
 <section class="wrap"><div class="map"><img src="{P}img/kaart.svg" width="1600" height="1000" alt="Plattegrond van de straten rond {STREET} in {CITY}" loading="lazy"><span class="pin" aria-hidden="true">{icon("map-pin")}</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">&copy; OpenStreetMap-bijdragers</a></div></section>
 {faqsec(F_CON)}"""
 
