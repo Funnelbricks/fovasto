@@ -42,3 +42,6 @@ fill = cv2.resize(fill, a.shape[1::-1], interpolation=cv2.INTER_CUBIC).astype(fl
 soft = cv2.GaussianBlur(text.astype(float) / 255, (0, 0), 6)[..., None]
 save(Image.fromarray(np.clip(a * (1 - soft) + fill * soft, 0, 255).astype(np.uint8)).crop((690, 0, 2156, 1004)), "hero-fovasto", 1466)
 save(load("25.jpg").crop((2700, 1540, 4760, 2960)), "gravure-staal")
+# home hero: the photo band of the client's live-engraving flyer, without its header and tagline
+band = load("133.png").crop((0, 182, 1182, 534))
+save(band.resize((band.width * 2, band.height * 2), Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 60, 2)), "live-stand", 1900)

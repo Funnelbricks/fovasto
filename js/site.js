@@ -5,10 +5,11 @@
   /* ---------- nav: hides while scrolling down, returns on any scroll up ---------- */
   const nav = $('.nav'), menu = $('.menu');
   let lastY = scrollY, queued = false;
+  const solid = () => nav.classList.toggle('on', scrollY > 24); solid();
   addEventListener('scroll', () => {
     if (queued) return; queued = true;
     requestAnimationFrame(() => {
-      queued = false; const y = scrollY, d = y - lastY;
+      queued = false; const y = scrollY, d = y - lastY; solid();
       if (Math.abs(d) < 6) return;
       nav.classList.toggle('up', d > 0 && y > 140 && !menu.open); lastY = y;
     });
@@ -16,6 +17,10 @@
   menu.addEventListener('toggle', () => document.body.classList.toggle('locked', menu.open));
   addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; $('summary', menu).focus(); } });
   document.addEventListener('click', e => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+
+  /* ---------- rings around heading words draw once in view ---------- */
+  const ring = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ring.unobserve(e.target); } }), { threshold: 1 });
+  $$('.hl').forEach(h => ring.observe(h));
 
   /* ---------- material card: one text in four materials ---------- */
   const sample = $('[data-sample]');
